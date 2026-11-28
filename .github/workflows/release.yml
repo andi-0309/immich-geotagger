@@ -26,10 +26,21 @@ jobs:
           mkdir -p "$BUILD_ROOT"
           cp -a "$GITHUB_WORKSPACE/." "$BUILD_ROOT/"
 
+      - name: Read Flutter SDK pin
+        id: flutter-sdk
+        shell: bash
+        run: |
+          version="$(bash tool/flutter-sdk.sh version)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: .flutter-version
+          channel: stable
+          flutter-version: ${{ steps.flutter-sdk.outputs.version }}
           cache: true
+
+      - name: Verify Flutter SDK
+        run: bash tool/flutter-sdk.sh verify
 
       - name: Restore Android signing key
         env:
@@ -52,7 +63,7 @@ jobs:
           EOF
 
       - name: Install dependencies
-        run: cd "$BUILD_ROOT" && flutter pub get
+        run: cd "$BUILD_ROOT" && flutter pub get --enforce-lockfile
 
       - name: Prepare reproducible Android build
         run: cd "$BUILD_ROOT" && python3 tool/prepare_android_reproducible_build.py
@@ -123,10 +134,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read Flutter SDK pin
+        id: flutter-sdk
+        shell: bash
+        run: |
+          version="$(bash tool/flutter-sdk.sh version)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: .flutter-version
+          channel: stable
+          flutter-version: ${{ steps.flutter-sdk.outputs.version }}
           cache: true
+
+      - name: Verify Flutter SDK
+        run: bash tool/flutter-sdk.sh verify
 
       - name: Generate iOS runner
         run: |
@@ -136,7 +158,7 @@ jobs:
       - name: Configure platform permissions
         run: python3 tool/configure_platforms.py
 
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
 
       - name: Validate release version
         shell: bash

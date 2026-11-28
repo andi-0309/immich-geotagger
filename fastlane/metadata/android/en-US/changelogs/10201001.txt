@@ -1,0 +1,1 @@
+Maintenance release for F-Droid. Android builds now use fixed Flutter and MapLibre versions. No changes to app features.

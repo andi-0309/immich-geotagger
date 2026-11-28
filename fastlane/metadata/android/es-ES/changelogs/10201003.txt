@@ -1,0 +1,1 @@
+Versión de mantenimiento para F-Droid. Las compilaciones de Android ahora usan versiones fijas de Flutter y MapLibre. No hay cambios en las funciones de la aplicación.

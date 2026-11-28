@@ -1,0 +1,1 @@
+Onderhoudsrelease voor F-Droid. Android-builds gebruiken nu vaste versies van Flutter en MapLibre. De functies van de app zijn ongewijzigd.
