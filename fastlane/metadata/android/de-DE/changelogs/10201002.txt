@@ -1,0 +1,1 @@
+Wartungsrelease für F-Droid. Android-Builds verwenden jetzt fest vorgegebene Flutter- und MapLibre-Versionen. Die App-Funktionen bleiben unverändert.

@@ -24,10 +24,21 @@ jobs:
           mkdir -p "$BUILD_ROOT"
           cp -a "$GITHUB_WORKSPACE/." "$BUILD_ROOT/"
 
+      - name: Read Flutter SDK pin
+        id: flutter-sdk
+        shell: bash
+        run: |
+          version="$(bash tool/flutter-sdk.sh version)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.5'
+          channel: stable
+          flutter-version: ${{ steps.flutter-sdk.outputs.version }}
           cache: true
+
+      - name: Verify Flutter SDK
+        run: bash tool/flutter-sdk.sh verify
 
       - name: Restore Android signing key
         env:
@@ -51,7 +62,7 @@ jobs:
           EOF
 
       - name: Install dependencies
-        run: cd "$BUILD_ROOT" && flutter pub get
+        run: cd "$BUILD_ROOT" && flutter pub get --enforce-lockfile
 
       - name: Prepare reproducible Android build
         run: cd "$BUILD_ROOT" && python3 tool/prepare_android_reproducible_build.py

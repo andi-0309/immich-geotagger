@@ -9,9 +9,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Read Flutter SDK pin
+        id: flutter-sdk
+        shell: bash
+        run: |
+          version="$(bash tool/flutter-sdk.sh version)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter pub get
+          flutter-version: ${{ steps.flutter-sdk.outputs.version }}
+          cache: true
+
+      - name: Verify Flutter SDK
+        run: bash tool/flutter-sdk.sh verify
+      - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
